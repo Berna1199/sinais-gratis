@@ -1,0 +1,360 @@
+<!doctype html>
+<html lang="pt-PT">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Sala de sinais aviator</title>
+<meta name="description" content="Sala de sinais aviator — sinais automáticos 24/7" />
+<style>
+  :root{
+    --bg1:#03061a; --bg2:#071429;
+    --neon:#09e3ff; --accent:#ff6b3d;
+    --pink:#ff2fa3; --purple:#824dff; --blue:#009dff;
+    --card:#0b1117;
+  }
+  *{box-sizing:border-box}
+  body{
+    margin:0;
+    font-family:Inter, system-ui, -apple-system, "Segoe UI", Roboto, Arial;
+    background: radial-gradient(1000px 400px at 10% 10%, rgba(9,227,255,0.03), transparent),
+                linear-gradient(180deg,var(--bg1),var(--bg2));
+    color:#e6f5ff;
+  }
+  .wrap{max-width:420px;margin:0 auto;padding:18px 14px 80px;}
+  .topbar{display:flex;align-items:center;gap:10px;padding:8px;color:#bfeffd}
+  .shield{width:18px;height:18px;border-radius:4px;background:linear-gradient(180deg,rgba(255,255,255,0.06),rgba(255,255,255,0.02));
+          display:inline-flex;align-items:center;justify-content:center;font-weight:700}
+  .title{flex:1;font-weight:700;letter-spacing:0.2px}
+  .refresh{opacity:0.9}
+  .hero{background:linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01)); border-radius:14px;padding:18px;margin-top:8px;
+        box-shadow:0 10px 30px rgba(2,6,23,0.6); border:1px solid rgba(255,255,255,0.02)}
+  .hero h1{margin:0;font-size:22px;text-align:center;color:var(--neon);text-shadow:0 0 12px rgba(9,227,255,0.21);}
+  .hero p{margin:6px 0 12px;text-align:center;color:#a9dfe8;font-size:13px}
+  .card-cta{background:rgba(255,255,255,0.02);border-radius:12px;padding:12px;margin-bottom:14px;display:block;}
+  .notice{color:#cceef8;font-size:14px;line-height:1.25}
+  .online{display:inline-flex;align-items:center;gap:8px;background:linear-gradient(90deg, rgba(18,255,238,0.06), rgba(10,200,220,0.02));
+          padding:8px 12px;border-radius:6px;font-weight:800;color:#bff7ea; font-size:14px}
+  .cta-btn{
+    background:linear-gradient(90deg,var(--accent),#ff8b5a);
+    color:#fff;padding:10px 16px;
+    border-radius:0;border:0;
+    font-weight:800;
+    cursor:pointer;
+    transition:.3s;
+    width:100%;
+  }
+  .cta-btn:hover{opacity:.85;}
+
+  /* Sinais */
+  .signals{margin-top:12px;display:flex;flex-direction:column;gap:12px;align-items:center;}
+  .signal-header{font-weight:700;font-size:16px;color:#9eeafc;text-align:center;margin-bottom:6px;}
+  .pill-row-horizontal{display:flex;gap:12px;justify-content:center;}
+  .pill-row-horizontal .pill,
+  .pill-row-vertical .pill{
+    flex:1;
+    min-width:90px;
+    padding:10px;
+    font-size:13px;
+    text-align:center;
+    border-radius:0;
+    display:flex; flex-direction:column; align-items:center; justify-content:center;
+    animation:glow 2s infinite alternate;
+    font-weight:700;
+  }
+  .signal-time{font-size:12px;color:#e6f5ff;margin-bottom:6px;font-weight:600;}
+  .pink{background:linear-gradient(90deg,#ff2fa3,#ff0077);color:#fff;box-shadow:0 0 20px #ff0077aa;}
+  .purple{background:linear-gradient(90deg,#824dff,#5b2fff);color:#fff;box-shadow:0 0 20px #5b2fffaa;}
+  .blue{background:linear-gradient(90deg,#00aaff,#006aff);color:#fff;box-shadow:0 0 20px #0077ffaa;}
+  @keyframes glow {
+    from{filter:brightness(1) drop-shadow(0 0 6px rgba(255,255,255,0.2));}
+    to{filter:brightness(1.2) drop-shadow(0 0 12px currentColor);}
+  }
+
+  .legend{margin-top:12px;text-align:center;font-size:13px;color:#dff7ff;display:flex;flex-direction:column;gap:8px;align-items:center}
+  .legend div{margin:0;background:rgba(255,255,255,0.03);padding:8px 12px;border-radius:6px}
+  .smallfoot{margin-top:18px;text-align:center;color:#a9dfe8;font-size:13px}
+  .copyright{margin-top:10px;text-align:center;color:red;font-size:12px;font-weight:700;}
+  .countdown{display:inline-flex;align-items:center;gap:8px;margin-top:8px;color:#9eeafc;font-weight:700}
+
+  /* Aba modal automática */
+  .overlay{position:fixed;inset:0;background:rgba(0,0,0,0.65);display:none;align-items:center;justify-content:center;padding:16px;z-index:100}
+  .modal{max-width:340px;width:100%;background:linear-gradient(180deg,#081018,#000);padding:22px;text-align:center;
+         box-shadow:0 18px 50px rgba(9,227,255,0.15);border:1px solid rgba(255,255,255,0.08);border-radius:10px;}
+  .modal h3{margin:0 0 10px;color:#ffd;font-size:18px}
+  .modal p{margin:0 0 18px;color:#d8f3ff;font-size:14px;line-height:1.4}
+
+  /* Fade in para vencedores */
+  @keyframes fadeIn{from{opacity:0;}to{opacity:1};}
+
+  /* botão Entrar no grupo */
+  .group-btn{
+    display:inline-flex;
+    align-items:center;
+    justify-content:center;
+    gap:8px;
+    background:linear-gradient(90deg,#09e3ff,#19b7ff);
+    color:#001f26;
+    padding:8px 12px;
+    font-weight:800;
+    border:0;
+    border-radius:0;
+    cursor:pointer;
+    box-shadow:0 0 10px rgba(9,227,255,0.25);
+    animation:groupGlow 1.8s infinite alternate;
+  }
+  @keyframes groupGlow{
+    from{box-shadow:0 0 6px rgba(9,227,255,0.3);}
+    to{box-shadow:0 0 16px rgba(9,227,255,0.9);}
+  }
+
+  /* notificação vencedores */
+  #winnerNotification {
+    position:fixed;
+    top:16px;
+    left:50%;
+    transform:translateX(-50%) translateY(-8px);
+    z-index:9999;
+    display:block;
+    padding:10px 14px;
+    border-radius:8px;
+    font-weight:800;
+    box-shadow:0 10px 30px rgba(0,0,0,0.4);
+    background:linear-gradient(90deg,#ffd700,#ffb700);
+    color:#000;
+    min-width:260px;
+    text-align:center;
+    opacity:0;
+    transition:opacity .8s ease, transform .35s ease;
+    pointer-events:none;
+  }
+  #winnerNotification.show {
+    opacity:1;
+    transform:translateX(-50%) translateY(0);
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="topbar">
+    <div class="shield">✓</div>
+    <div class="title">Sala de Sinais BERRY</div>
+    <div class="refresh" title="Atualizações automáticas">⟳</div>
+  </div>
+
+  <div class="hero">
+    <h1>Sala de Sinais BERRY</h1>
+    <p>Sinais automáticos 24/7 • Atualização automática</p>
+
+    <div class="card-cta">
+      <div class="notice">🔔 <strong>Caro jogador</strong><br>Para garantir acesso total aos sinais, crie sua conta na plataforma recomendada.</div>
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-top:12px;gap:12px">
+        <div class="online" id="onlineCount">● 0 pessoas online</div>
+      </div>
+      <button class="cta-btn" id="affiliateBtn">🔥 Criar Conta</button>
+      <div class="countdown">⏳ Próximo sinal em <span id="countdown">59s</span></div>
+    </div>
+
+    <div class="signals">
+      <div style="text-align:center;margin-bottom:8px;">
+        <button id="groupBtn" class="group-btn" type="button" aria-label="Entrar no grupo de sinais">💬 Entrar no grupo de sinais</button>
+      </div>
+
+      <div class="signal-header">Entradas Confirmadas</div>
+      <div class="pill-row-horizontal" id="horizontalSignals"></div>
+      <div class="pill-row-vertical" id="verticalSignal"></div>
+    </div>
+
+    <div class="legend">
+      <div>💙 Azul — 1.00X a 1.99X</div>
+      <div>💜 Roxo — 2.00X a 9.99X</div>
+      <div>🌹 Rosa — 10.00X a ∞ +</div>
+    </div>
+    <div class="smallfoot">Conteúdo de demonstração — ganhos mostrados são simulados. Jogue com responsabilidade.</div>
+    <div class="copyright">© Direitos Reservados</div>
+  </div>
+</div>
+
+<!-- ABA automática -->
+<div class="overlay" id="overlay" aria-hidden="true">
+  <div class="modal" role="dialog" aria-modal="true">
+    <h3>⚠️ Caro Jogador</h3>
+    <p>Se ainda não tem conta, Cria tua conta agora e começa a faturar 💰<br>Plataforma recomendada.</p>
+    <button class="cta-btn" id="modalBtn">🔥 Criar Conta</button>
+  </div>
+</div>
+
+<!-- Notificação vencedores -->
+<div id="winnerNotification" role="status" aria-live="polite"></div>
+
+<script>
+/* ====== Configurações ====== */
+const AFFILIATE_LINK = "https://geo.africabetpartners.com/?bta=37894";
+const GROUP_LINK = "https://chat.whatsapp.com/K8A0OS2sHYQDlX92yubGdB?mode=ems_copy_t";
+const ONLINE_MIN = 300, ONLINE_MAX = 420;
+const COUNTDOWN_START = 59;
+const CURRENCY = "MT"; // Meticais
+const WIN_MIN = 2000;
+const WIN_MAX = 10000;
+
+/* ====== Utilitários de tempo e números ====== */
+// fuso Moçambique +2
+function getMozambiqueNow(){
+  const now = new Date();
+  const utcMillis = now.getTime() + (now.getTimezoneOffset() * 60000);
+  return new Date(utcMillis + 2 * 3600000); // Moçambique UTC+2
+}
+function pad(n){ return String(n).padStart(2,'0'); }
+function formatTime(d){ return `${pad(d.getHours())}:${pad(d.getMinutes())}`; }
+function randFloat(min,max,dec=2){
+  const v = Math.random()*(max-min)+min;
+  return (Math.round(v*Math.pow(10,dec)) / Math.pow(10,dec)).toFixed(dec);
+}
+
+/* ====== Geração de sinais (preserva a tua estrutura) ====== */
+function generateBlue(){ return randFloat(1.00,1.99,2); }
+function generatePurple(){ return randFloat(2.00,9.99,2); }
+function generatePink(){
+  if(Math.random() < 0.8){
+    const base = 13 + Math.floor(Math.random()*5);
+    return (base + Math.random()*0.5).toFixed(2);
+  }
+  const r = Math.random();
+  return (20 + Math.pow(r,2.2) * 80).toFixed(2);
+}
+
+function makeSignalEl(timeLabel, kind, mult){
+  const el = document.createElement('div');
+  el.className = 'pill ' + (kind==='pink' ? 'pink' : kind);
+  const label = kind === 'pink' ? '🌹 Rosa' : (kind === 'blue' ? '💙 Azul' : '💜 Roxo');
+  el.innerHTML = `<div class="signal-time">${timeLabel}</div>
+                  <div style="display:flex;gap:8px;align-items:center;justify-content:center;">
+                    <div style="font-weight:800">${label}</div>
+                    <div class="mult" style="margin-left:8px;font-weight:900">${mult}X</div>
+                  </div>`;
+  return el;
+}
+
+function renderSignals(){
+  const now = getMozambiqueNow();
+  const base = new Date(now); base.setSeconds(0,0);
+  const blueTime = new Date(base);
+  const purpleTime = new Date(base.getTime() + 3*60*1000);
+  const pinkTime = new Date(base.getTime() + 7*60*1000);
+
+  const horizontal = document.getElementById('horizontalSignals');
+  const vertical = document.getElementById('verticalSignal');
+  horizontal.innerHTML = '';
+  vertical.innerHTML = '';
+
+  horizontal.appendChild(makeSignalEl(formatTime(blueTime),'blue',generateBlue()));
+  horizontal.appendChild(makeSignalEl(formatTime(purpleTime),'purple',generatePurple()));
+  vertical.appendChild(makeSignalEl(formatTime(pinkTime),'pink',generatePink()));
+}
+
+/* ====== Online aleatório ====== */
+function setOnline(){
+  const n = Math.floor(Math.random()*(ONLINE_MAX-ONLINE_MIN+1)) + ONLINE_MIN;
+  const el = document.getElementById('onlineCount');
+  if(el) el.innerText = `● ${n} pessoas online`;
+}
+
+/* ====== Countdown ====== */
+let secondsLeft = COUNTDOWN_START;
+let countdownTimer = null;
+function startCountdown(){
+  const el = document.getElementById('countdown');
+  if(countdownTimer) clearInterval(countdownTimer);
+  countdownTimer = setInterval(()=>{
+    secondsLeft--;
+    if(secondsLeft < 0){
+      secondsLeft = COUNTDOWN_START;
+      renderSignals();
+      setOnline();
+    }
+    if(el) el.innerText = `${secondsLeft}s`;
+  },1000);
+}
+
+/* ====== Modal (aparece após 10s, fica visível 10s) ====== */
+const overlay = document.getElementById('overlay');
+function showModalThenHide(){
+  if(!overlay) return;
+  overlay.style.display = 'flex';
+  overlay.setAttribute('aria-hidden','false');
+  setTimeout(()=>{
+    overlay.style.display = 'none';
+    overlay.setAttribute('aria-hidden','true');
+  }, 10000);
+}
+
+/* ====== Botões ====== */
+const affiliateBtn = document.getElementById('affiliateBtn');
+const modalBtn = document.getElementById('modalBtn');
+const groupBtn = document.getElementById('groupBtn');
+// mantive os mesmos IDs — só atualizei os destinos
+if(affiliateBtn) affiliateBtn.onclick = () => window.open(AFFILIATE_LINK,'_blank');
+if(modalBtn) modalBtn.onclick = () => window.open(AFFILIATE_LINK,'_blank');
+if(groupBtn) groupBtn.onclick = () => window.open(GROUP_LINK,'_blank');
+
+/* ====== Notificações de vencedores (topo) ====== */
+const winnerNotification = document.getElementById('winnerNotification');
+const winnerNames = [
+  "Sr Armando","Sr Joaquim","Sra Maria","Sr José","Sra Ana","Sr Francisco","Sra Fátima",
+  "Sr Carlos","Sr Mateus","Sra Luzia","Sr António","Sra Filomena","Sr Ricardo","Sra Helena","Sr Paulo"
+];
+let lastWinnerName = null;
+
+function showWinnerNotification(){
+  // escolhe nome que não seja igual ao anterior
+  let name;
+  let attempts = 0;
+  do {
+    name = winnerNames[Math.floor(Math.random()*winnerNames.length)];
+    attempts++;
+  } while(name === lastWinnerName && attempts < 8);
+  lastWinnerName = name;
+
+  // multiplicador entre 4.00 e 17.00 (garante condição)
+  const mult = (Math.random()*(17.00 - 4.00) + 4.00).toFixed(2);
+
+  // valor em MT entre 2000 e 10000
+  const amount = (Math.random()*(WIN_MAX - WIN_MIN) + WIN_MIN).toFixed(2);
+
+  const msg = `💰🏆 ${name} tirou no ${mult}X e levantou ${amount}${CURRENCY}`;
+
+  if(winnerNotification){
+    winnerNotification.innerText = msg;
+    winnerNotification.classList.add('show');
+    // some depois de 5s com fade-out (classe remove)
+    setTimeout(()=> {
+      winnerNotification.classList.remove('show');
+    }, 5000);
+  }
+}
+
+/* ====== Inicialização da página ====== */
+window.addEventListener('load', ()=>{
+  renderSignals();
+  setOnline();
+  startCountdown();
+
+  // modal: aparece depois de 10s, fica visível 10s
+  setTimeout(showModalThenHide, 10000);
+
+  // primeira notificação de vencedor após 10s, depois a cada 30s
+  setTimeout(()=> {
+    showWinnerNotification();
+    setInterval(showWinnerNotification, 30000);
+  }, 10000);
+
+  // atualiza quando a aba voltar a visível
+  document.addEventListener('visibilitychange', ()=>{
+    if(!document.hidden){
+      renderSignals();
+      setOnline();
+    }
+  });
+});
+</script>
+</body>
+</html>
